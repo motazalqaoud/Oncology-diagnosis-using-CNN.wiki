@@ -32,6 +32,12 @@ Any explicit CLI flag overrides the config file's value, so `--config configs/cp
 
 Add `--freeze_backbone` for a fast sanity-check run that only trains the classification head (see [[Model Architecture]]).
 
+## The published run
+
+The checkpoint distributed with this project was trained for **20 epochs**, with the best validation loss reached at **epoch 14** (training continued to 20; the epoch-14 weights were kept). It produced 83.1% test accuracy and 64.4% malignant sensitivity -- full numbers in [[Evaluation]].
+
+The resulting `best_model.pth` is 16.8 MB and is published on [Hugging Face](https://huggingface.co/motazalqaoud/oncology-skin-lesion-weights) and attached to the [v1.0.0 release](https://github.com/motazalqaoud/Oncology-diagnosis-using-CNN/releases/tag/v1.0.0), so you can evaluate or fine-tune from it without retraining from scratch.
+
 ## CUDA setup
 
 If training on an HPC cluster (SLURM) or your own NVIDIA GPU:
@@ -64,6 +70,8 @@ module load cuda anaconda3
 
 If CUDA isn't available, `train.py` automatically falls back to CPU -- slower but functional. Use `configs/cpu.json` in that case.
 
-## Fastest path to real numbers
+## Reproducing or improving on the result
 
-HAM10000 (2.7GB) is far smaller than the 12K Kaggle brain tumor set trained in [Brain-Tumor-Segmentation](https://github.com/motazalqaoud/Brain-Tumor-Segmentation) -- this trains in well under an hour on any free-tier GPU notebook (Kaggle, Colab), no HPC queue required. Kaggle also hosts a direct HAM10000 mirror you can attach to a notebook without the Harvard Dataverse download.
+HAM10000 (2.7GB) is small enough to train in well under an hour on any free-tier GPU notebook (Kaggle, Colab) -- no HPC queue required. Kaggle also hosts a direct HAM10000 mirror you can attach to a notebook without the Harvard Dataverse download.
+
+If you're trying to beat the published numbers, the weak point is malignant sensitivity, not accuracy. See the improvement paths listed in [[Evaluation]] -- threshold tuning costs nothing and is the first thing to try.

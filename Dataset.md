@@ -18,11 +18,23 @@
 
 The dataset is heavily imbalanced: `nv` alone makes up ~67% of all images, while `df` and `vasc` are each under 2%. The training pipeline (`src/train.py`) addresses this with **inverse-frequency class weighting** in the loss function, rather than naive oversampling -- oversampling on a dataset this imbalanced risks overfitting on duplicated minority-class images.
 
+This imbalance is also why the aggregate metrics in [[Evaluation]] look better than the clinically-relevant ones: a model can score a high overall accuracy and AUC while still being unreliable on the minority malignant classes.
+
 ## Why lesion-level splitting, not image-level
 
 HAM10000 contains repeat dermatoscopic photographs of the same physical lesion (different angles, lighting, zoom). A naive random train/test split at the image level can put two photos of the *same lesion* on both sides of the split -- the model then partly memorizes that lesion rather than learning to generalize, which silently inflates reported accuracy.
 
-`src/dataset.py`'s `stratified_split` function splits by **lesion ID**, not image ID, so every photo of a given lesion stays entirely within one split (train, val, or test). This is a more honest evaluation, even though it's a stricter one.
+`src/dataset.py`'s `stratified_split` function splits by **lesion ID**, not image ID, so every photo of a given lesion stays entirely within one split (train, val, or test). This is a more honest evaluation, even though it's a stricter one -- and it means the numbers in [[Evaluation]] are not directly comparable to published results that split by image without saying so.
+
+## The actual split used
+
+| Split | Images |
+|---|---|
+| Train | 7,055 |
+| Validation | 1,475 |
+| Test | 1,485 |
+
+The test split contains 284 malignant lesions, which is the denominator behind the malignant-sensitivity figure in [[Evaluation]].
 
 ## Download
 
